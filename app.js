@@ -6,7 +6,8 @@ function apply(){
  const [,raw,filter,id]=read().split('/');
  const region=regions.some(a=>a.dataset.region===raw)?raw:'sare';
  const items=cards.filter(x=>x.dataset.area===region),has=(x,t)=>x.dataset.tags.split(' ').includes(t);
- const mood=filter && items.some(x=>has(x,filter))?filter:'all';
+ const target=items.find(x=>x.id==='p-'+id);
+ const mood=filter && items.some(x=>has(x,filter)) && (!target||has(target,filter))?filter:'all';
  last='/'+region+'/'+mood;
  for(const a of regions){const on=a.dataset.region===region;a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}
  for(const a of moods){const t=a.dataset.mood;a.hidden=t!=='all'&&!items.some(x=>has(x,t));a.href='#/'+region+'/'+t;const on=t===mood;a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}

@@ -4,3 +4,6 @@
 
 .source-links{display:flex;flex-wrap:wrap;gap:0 14px}.source-links a,.bike{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem}.bike{color:var(--dim)}.areas .area{min-width:0}@media(max-width:600px){.areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.areas .area{padding:9px 7px}.area b{font-size:.96rem}.area small{font-size:.73rem}}
 .art-label{position:absolute;right:8px;top:8px;background:#fffdf4e8;border-radius:4px;padding:2px 6px;color:var(--dim);font-size:.65rem}
+
+.facts .timing{color:var(--rust)}.place-gallery{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--soft);border-bottom:1px solid var(--rule);font-size:.84rem}.place-gallery a{min-height:44px;display:inline-flex;align-items:center}.place-gallery strong{font-size:.77rem}.area b{line-height:1.2}@media(max-width:600px){.areas{grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr))}}
+.related{margin:4px 0 8px;border-top:1px solid var(--rule);padding-top:8px}.related b{color:var(--dim);font-size:.8rem}
