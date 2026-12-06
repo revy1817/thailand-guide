@@ -37,6 +37,20 @@ class FoodTests(unittest.TestCase):
             self.assertTrue(p['source'] and p['author'] and p['licenseUrl'] and p['alt'])
             self.assertIn(('img/food/'+k+'.webp',p['alt']),[(a['src'],a['alt']) for t,a in tags if t=='img'])
 
+    def test_video_evidence(self):
+        tags = Tags('food.html').tags
+        marked = {a['id'] for t,a in tags if t == 'article' and a.get('data-video') == 'ru'}
+        rows = json.loads((root/'foods.json').read_text())['items']
+        self.assertEqual(marked, {'dish-'+r['id'] for r in rows if r.get('clips')})
+        self.assertTrue(marked)
+        hrefs = {a['href'] for t,a in tags if t == 'a'}
+        for r in rows:
+            for label,url in r.get('clips', []):
+                self.assertRegex(label, r'\d+:\d{2}')
+                self.assertIn(url, hrefs)
+                self.assertRegex(url, r'[?&]t=\d+')
+        self.assertTrue(any(a.get('id') == 'video-ru' for t,a in tags if t == 'input'))
+
     def test_separate_page(self):
         home = Tags('index.html').tags
         self.assertEqual(sum(t=='a' and a.get('href')=='food.html' for t,a in home),1)

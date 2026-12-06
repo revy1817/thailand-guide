@@ -4,3 +4,4 @@
 @font-face{font-family:DiaryThai;src:url("fonts/noto-sans-thai.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0E00-0E7F}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Liberation Sans",DiaryThai,sans-serif}
 [lang=th]{font-family:DiaryThai,sans-serif}
+.video-choice{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;margin-top:6px;font-size:.91rem;cursor:pointer}.video-choice input{width:18px;height:18px;accent-color:var(--ink)}.food-caution{padding:9px 12px;border-left:3px solid var(--rust);background:var(--soft);font-size:.9rem}.food-card ul+small{display:block;margin-top:10px}
