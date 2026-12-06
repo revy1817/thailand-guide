@@ -1,12 +1,13 @@
 """Regenerate the static guide with Python 3; no dependencies or network."""
 from pathlib import Path
+from build_food import build_food
 from html import escape as h
 from urllib.parse import urlencode
 import json
 root = Path(__file__).resolve().parent
 places = json.loads((root/'places.json').read_text())
 credits = json.loads((root/'credits.json').read_text())
-tags = {'all':'Все','green':'Прогулки','culture':'Достопримечательности','view':'Красивый вид','sea':'Купание','food':'Еда','active':'Активно','massage':'Массаж'}
+tags = {'all':'Все','green':'Прогулки','culture':'Достопримечательности','view':'Красивый вид','sea':'Купание','food':'Где поесть','active':'Активно','massage':'Массаж'}
 names = {'sare':'Паттайя и окрестности','samet':'Ко Самет','chang':'Ко Чанг'}
 subtitles={'sare':'Материк · от Банг-Саре','samet':'Остров · пешком и на такси','chang':'Остров · авто и мото'}
 by_id={p['id']:p for p in places}
@@ -46,8 +47,8 @@ def plan(a,title,t,desc,ids):
  links=''.join(f'<a href="#/{a}/all/{i}">{j+1}. {e(next(p["name"] for p in places if p["id"]==i))} →</a>' for j,i in enumerate(ids))
  return f'<details class="plan" data-area="{a}"><summary><span>{e(title)}</span><em>{e(t)}</em></summary><p>{e(desc)}</p><div>{links}</div></details>'
 credititems="".join(f'<li>{link(x["file"],x["title"])} — {e(x["author"])} · {link(x["licenseUrl"],x["license"])}</li>' for x in credits)
-head='''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173f36"><meta name="description" content="Путеводитель по Паттайе и окрестностям, Ко Самету и Ко Чангу: прогулки, пляжи, тайская еда и точки на карте."><title>Куда сегодня? — Паттайя и окрестности, Ко Самет и Ко Чанг</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="touch.png"><link rel="stylesheet" href="style.css?v=3"><script defer src="app.js?v=3"></script></head>'''
-body='''<body><header class="mast"><a href="#top"><img src="icon.svg" alt="" width="34" height="34"> Береговой дневник</a><a class="skip" href="#catalog">К местам ↓</a></header><main id="top"><section class="hero"><div><div class="kicker"><span>●</span> Путеводитель · Таиланд</div><h1>Куда сегодня<span>?</span></h1><p>В сад, к морю или за чем-нибудь вкусным. <br>Выберите берег и то, чего хочется сейчас.</p></div><figure class="postcard"><img src="img/cho.webp" width="350" height="155" alt="Пирс в Ао Чо на Ко Самете"><figcaption>Открытка с Самета · Ао Чо</figcaption></figure></section>
+head='''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173f36"><meta name="description" content="Путеводитель по Паттайе и окрестностям, Ко Самету и Ко Чангу: прогулки, пляжи, тайская еда и точки на карте."><title>Куда сегодня? — Паттайя и окрестности, Ко Самет и Ко Чанг</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="touch.png"><link rel="stylesheet" href="style.css?v=4"><script defer src="app.js?v=3"></script></head>'''
+body='''<body><header class="mast"><a href="#top"><img src="icon.svg" alt="" width="34" height="34"> Береговой дневник</a><a class="food-door" href="food.html">Что попробовать →</a></header><main id="top"><section class="hero"><div><div class="kicker"><span>●</span> Путеводитель · Таиланд</div><h1>Куда сегодня<span>?</span></h1><p>В сад, к морю или за чем-нибудь вкусным. <br>Выберите берег и то, чего хочется сейчас.</p></div><figure class="postcard"><img src="img/cho.webp" width="350" height="155" alt="Пирс в Ао Чо на Ко Самете"><figcaption>Открытка с Самета · Ао Чо</figcaption></figure></section>
  <section class="choose" aria-label="Выбор района и занятия"><div class="kicker">01 / Где гуляем</div><div class="areas">'''
 body+=''.join(f'<a class="area" href="#/{k}/all" data-region="{k}"><b>{v}</b><small>{subtitles[k]}</small></a>' for k,v in names.items())
 body+='</div><div class="kicker">02 / Чего хочется</div><nav class="moods" aria-label="Занятие">'+''.join(f'<a href="#/sare/{k}" data-mood="{k}">{v}</a>' for k,v in tags.items())+'</nav></section>'
@@ -55,3 +56,5 @@ body+='<section class="plans" aria-label="Готовые маршруты"><deta
 body+='''<section id="catalog" tabindex="-1"><div class="catalog-head"><div class="kicker">03 / Карточки мест</div><h2 id="list-title">Места на побережье</h2><p id="origin">Время на месте — наша рекомендация. Дорога — ориентир, не прогноз пробок.</p></div><p id="count" class="sr" aria-live="polite"></p><div class="grid">'''+''.join(card(p) for p in places)+'''</div></section>
  <footer class="end"><strong>Береговой дневник</strong><p>Проверено по источникам 6 декабря 2026 г. Сайт не запрашивает геолокацию. Кнопка «На карте» открывает место в Google Картах. Чтобы поехать туда, нажмите «Маршрут» уже в Картах и выберите свой транспорт.</p><details><summary>Фотографии и карты</summary><p>Снимки и иллюстрация реки: Wikimedia Commons и Flickr. Изображения уменьшены, переведены в WebP и кадрируются на экране. Для каждого действуют указанные лицензии. Тематические рисунки — иллюстрации, не фотографии мест.</p><ul>'''+credititems+'''</ul><p>Расстояния и время: OSRM по данным <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Пешие оценки округлены, подъёмы и остановки меняют время. Источники по местам — в карточках.</p></details><a href="#top">В начало ↑</a></footer></main></body></html>'''
 (root/'index.html').write_text(head+body)
+
+build_food(root, by_id)
