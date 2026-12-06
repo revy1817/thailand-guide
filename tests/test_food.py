@@ -39,17 +39,16 @@ class FoodTests(unittest.TestCase):
 
     def test_video_evidence(self):
         tags = Tags('food.html').tags
-        marked = {a['id'] for t,a in tags if t == 'article' and a.get('data-video') == 'ru'}
         rows = json.loads((root/'foods.json').read_text())['items']
-        self.assertEqual(marked, {'dish-'+r['id'] for r in rows if r.get('clips')})
-        self.assertTrue(marked)
+        self.assertTrue(any(r.get('clips') for r in rows))
+        self.assertFalse(any('data-video' in a for _,a in tags))
         hrefs = {a['href'] for t,a in tags if t == 'a'}
         for r in rows:
             for label,url in r.get('clips', []):
                 self.assertRegex(label, r'\d+:\d{2}')
                 self.assertIn(url, hrefs)
                 self.assertRegex(url, r'[?&]t=\d+')
-        self.assertTrue(any(a.get('id') == 'video-ru' for t,a in tags if t == 'input'))
+        self.assertFalse(any(a.get('id') == 'video-ru' for t,a in tags if t == 'input'))
 
     def test_separate_page(self):
         home = Tags('index.html').tags

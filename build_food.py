@@ -26,16 +26,15 @@ def build_food(root, places):
         season = f'<p class="season"><b>Когда:</b> {escape(row["season"])}</p>' if months else ''
         links = ''.join('<li>'+ext(refs[r][1],refs[r][0])+'</li>' for r in row['refs'])
         clips = row.get('clips', [])
-        seen = ('<small>Видео по-русски</small><ul>' +
-                ''.join('<li>'+ext(url,label)+'</li>' for label,url in clips) + '</ul>') if clips else ''
+        links += ''.join('<li>'+ext(url,label)+'</li>' for label,url in clips)
         caution = f'<p class="food-caution"><b>На рынке:</b> {escape(row["caution"])}</p>' if row.get('caution') else ''
         place = places.get(row.get('place'))
         local = f'<p class="near"><a href="./#/{place["area"]}/all/{place["id"]}">В дневнике: {escape(place["name"])} →</a></p>' if place else ''
-        return f"""<article class="food-card" id="dish-{key}" data-groups="{' '.join(row['groups'])}" data-months="{encoded}" data-video="{'ru' if clips else ''}">
+        return f"""<article class="food-card" id="dish-{key}" data-groups="{' '.join(row['groups'])}" data-months="{encoded}">
         <div class="food-intro">{pic}<small>{GROUPS[group]}</small><h2>{escape(row['name'])}</h2><p class="where">{escape(row['location'])}</p></div>
         <div class="say"><b lang="th">{escape(row['th'])}</b><span>{escape(row['pron'])}</span></div>
         <p>{escape(row['taste'])}</p>{season}{caution}
-        <details><summary>Как выбрать или заказать</summary><p>{escape(row['tip'])}</p>{local}{seen}<small>Источники</small><ul>{links}</ul></details></article>"""
+        <details><summary>Как выбрать или заказать</summary><p>{escape(row['tip'])}</p>{local}<small>Источники</small><ul>{links}</ul></details></article>"""
 
     picks = ''.join(f'<button type="button" data-kind="{key}" aria-pressed="{str(key=="all").lower()}">{name}</button>' for key,name in GROUPS.items())
     options = ''.join(f'<option value="{i}">{m}</option>' for i,m in enumerate(MONTHS,1))
@@ -45,7 +44,7 @@ def build_food(root, places):
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173f36"><meta name="description" content="Что попробовать на востоке Таиланда: фрукты по месяцам, рыба и морепродукты, местные блюда и тайские названия для заказа.">
 <title>Что попробовать? — Береговой дневник</title><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="touch.png">
-<link rel="stylesheet" href="style.css?v=4"><link rel="stylesheet" href="food.css?v=2"><script defer src="food.js?v=2"></script></head>
+<link rel="stylesheet" href="style.css?v=4"><link rel="stylesheet" href="food.css?v=3"><script defer src="food.js?v=3"></script></head>
 <body><header class="mast"><a href="./"><img src="icon.svg" alt="" width="34" height="34"> Береговой дневник</a><a class="skip" href="./">← К местам</a></header>
 <main><section class="food-hero"><div><div class="kicker"><span>●</span> Восточный Таиланд · Еда</div><h1>Что попробовать<span>?</span></h1><p>Что взять на рынке и что заказать у моря — от Банг-Саре до Ко Чанга. Тайское название в карточке можно показать продавцу.</p></div>
 <aside aria-label="Фраза для заказа"><small>За столом</small><b lang="th">ไม่ใส่พริก</b><span>«Май сай пхрик» — без чили</span></aside></section>
@@ -53,7 +52,7 @@ def build_food(root, places):
 <div class="kicker">Выберите по вкусу</div><div class="choices" role="group" aria-label="Категория еды">{picks}</div>
 <div class="tools"><label>Поиск по названию<input id="q" type="search" placeholder="Например, краб" maxlength="100"></label>
 <label id="month-label" hidden>Месяц поездки<select id="month"><option value="">Все месяцы</option>{options}</select></label></div>
-<label class="video-choice"><input type="checkbox" id="video-ru"> Показано в русскоязычных видео</label><p id="scope"></p></section><noscript><p>Ниже весь каталог. Сезон каждого фрукта указан в карточке.</p></noscript>
+<p id="scope"></p></section><noscript><p>Ниже весь каталог. Сезон каждого фрукта указан в карточке.</p></noscript>
 <p id="result" role="status">Карточек: {len(rows)}</p><p id="empty" hidden>Совпадений нет. <button type="button" id="clear">Сбросить фильтры</button></p>
 <div class="food-grid">{cards}</div><footer class="end"><strong>О продуктах и сезонах</strong>
 <p>Месяцы показывают, когда стоит искать фрукт, а не всё, что может быть на прилавке. Для восточных садов указан местный сбор; для других плодов подписан общетайский ориентир. Сроки зависят от сорта и погоды.</p><p>Меню подтверждает, что блюдо готовят на побережье, но не то, что рыбу поймали рядом или она есть сегодня. На рынке уточните цену за вес, вес порции и плату за готовку до заказа.</p>
